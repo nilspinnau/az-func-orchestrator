@@ -1,0 +1,28 @@
+# Terraform
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/tfplan
+infra/*.tfvars
+!infra/*.tfvars.example
+
+# Commit .terraform.lock.hcl for reproducible builds
+
+# Azure Functions
+function-app/local.settings.json
+function-app/.python_packages/
+function-app/bin/
+function-app/obj/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Build artifacts
+*.zip

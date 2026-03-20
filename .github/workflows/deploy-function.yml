@@ -1,0 +1,72 @@
+name: "Function App: Deploy"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "function-app/**"
+  workflow_dispatch:
+    inputs:
+      function_app_name:
+        description: "Function App name (overrides Terraform output lookup)"
+        required: false
+      resource_group_name:
+        description: "Resource group name (overrides Terraform output lookup)"
+        required: false
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  FUNCTION_APP_DIR: function-app
+
+jobs:
+  deploy:
+    name: Deploy Function App
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Resolve Function App name
+        id: resolve
+        run: |
+          # Use workflow_dispatch inputs if provided, otherwise fall back to repo variables
+          FUNC_NAME="${{ github.event.inputs.function_app_name || vars.FUNCTION_APP_NAME }}"
+          RG_NAME="${{ github.event.inputs.resource_group_name || vars.RESOURCE_GROUP_NAME }}"
+
+          if [[ -z "$FUNC_NAME" || -z "$RG_NAME" ]]; then
+            echo "::error::FUNCTION_APP_NAME and RESOURCE_GROUP_NAME must be set as repository variables or provided as inputs."
+            exit 1
+          fi
+
+          echo "function_app_name=$FUNC_NAME" >> "$GITHUB_OUTPUT"
+          echo "resource_group_name=$RG_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Azure Functions Core Tools
+        run: |
+          npm install -g azure-functions-core-tools@4 --unsafe-perm true
+
+      - name: Deploy to Azure Functions
+        run: |
+          cd "${{ env.FUNCTION_APP_DIR }}"
+          func azure functionapp publish "${{ steps.resolve.outputs.function_app_name }}" --powershell
+
+      - name: Deployment summary
+        run: |
+          echo "### Function App Deployed :rocket:" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| | |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **Function App** | \`${{ steps.resolve.outputs.function_app_name }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **Resource Group** | \`${{ steps.resolve.outputs.resource_group_name }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **URL** | https://${{ steps.resolve.outputs.function_app_name }}.azurewebsites.net |" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,10 @@
+subscription_id     = "00000000-0000-0000-0000-000000000000"
+resource_group_name = "rg-orchestrator"
+location            = "germanywestcentral"
+
+durable_task_hub_name = "orchestrator"
+
+tags = {
+  environment = "dev"
+  team        = "platform"
+}

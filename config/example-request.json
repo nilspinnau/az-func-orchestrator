@@ -1,0 +1,27 @@
+{
+    "tasks": [
+        {
+            "name": "deploy-web-app",
+            "parameters": {
+                "resourceGroup": "rg-example",
+                "location": "germanywestcentral",
+                "appName": "myapp-001"
+            }
+        },
+        {
+            "name": "deploy-database",
+            "parameters": {
+                "resourceGroup": "rg-example",
+                "serverName": "sql-example",
+                "databaseName": "mydb"
+            }
+        },
+        {
+            "name": "configure-networking",
+            "parameters": {
+                "vnetName": "vnet-example",
+                "subnetName": "snet-app"
+            }
+        }
+    ]
+}

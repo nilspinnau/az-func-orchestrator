@@ -1,0 +1,6 @@
+local.settings.json
+local.settings.json.example
+.funcignore
+.vscode/
+*.md
+tests/
